@@ -1,0 +1,1176 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>ACHV — Life Tracker PRO</title>
+
+<!-- Fonts & icons -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-p8fFvQmNQJ1f2c6x1k2Yc8lE56tYb1k5t3m8dYyQp4RlcI0z6cQv0hK6f6a9g0k5Gm2X9M0Z7Q5Fv3z6H3wYw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+<!-- FullCalendar -->
+<link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<meta name="theme-color" content="#06b6d4">
+
+<style>
+/* ===========================
+   THEME & LAYOUT
+   =========================== */
+:root{
+  --bg: #f6fbfb;
+  --card: #ffffff;
+  --text: #0b1220;
+  --muted: #64748b;
+  --accent: #06b6d4;
+  --accent-2: #34d399;
+  --warn: #f59e0b;
+  --danger: #ef4444;
+  --glass: rgba(2,6,23,0.04);
+  --radius: 12px;
+  --shadow: 0 12px 30px rgba(2,6,23,0.06);
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+[data-theme="dark"]{
+  --bg: #06121a;
+  --card: #071826;
+  --text: #e6f3f6;
+  --muted: #9fb3bf;
+  --glass: rgba(255,255,255,0.03);
+  --shadow: 0 8px 30px rgba(0,0,0,0.6);
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  background: linear-gradient(180deg,#eaffff 0%, var(--bg) 70%);
+  display:flex;
+  justify-content:center;
+  padding:18px;
+  color:var(--text);
+}
+
+/* wrapper */
+.app{
+  width:100%;
+  max-width:1200px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+
+/* header */
+.header{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.logo{
+  width:64px;height:64px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+  color:white;font-weight:800;background:linear-gradient(90deg,var(--accent),var(--accent-2));box-shadow:var(--shadow);
+}
+.hgroup{display:flex;flex-direction:column}
+.title{font-size:18px;margin:0}
+.lead{font-size:13px;color:var(--muted);margin-top:4px}
+
+/* main grid */
+.main{
+  display:grid;
+  grid-template-columns: 1fr 420px;
+  gap:14px;
+}
+@media (max-width:980px){ .main{grid-template-columns:1fr} }
+
+/* card */
+.card{
+  background:var(--card);
+  border-radius:var(--radius);
+  padding:12px;
+  box-shadow:var(--shadow);
+  border:1px solid rgba(2,6,23,0.03);
+}
+
+/* calendar area */
+.calendar-head{display:flex;justify-content:space-between;align-items:center}
+.controls{display:flex;gap:8px;align-items:center}
+.input, select, textarea, .btn{font:inherit}
+.input{
+  padding:8px;border-radius:8px;border:1px solid rgba(2,6,23,0.06);background:transparent;width:100%;
+}
+.btn{
+  padding:8px 12px;border-radius:10px;border:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));color:white;font-weight:700;cursor:pointer;
+}
+.btn.ghost{background:transparent;border:1px solid rgba(2,6,23,0.06);color:var(--muted)}
+.small{font-size:13px;color:var(--muted)}
+
+/* tabs */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tab{padding:8px 12px;border-radius:999px;background:rgba(2,6,23,0.03);font-weight:600;color:var(--muted);cursor:pointer}
+.tab.active{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:white;box-shadow:0 8px 24px rgba(6,22,34,0.08)}
+
+/* list */
+.list{display:flex;flex-direction:column;gap:8px;max-height:40vh;overflow:auto;padding-right:6px}
+.item{display:flex;align-items:center;justify-content:space-between;padding:10px;border-radius:10px;background:linear-gradient(180deg,#fff,#f8feff);border:1px solid rgba(2,6,23,0.04)}
+.meta{display:flex;flex-direction:column}
+
+/* right side */
+.side{display:flex;flex-direction:column;gap:12px}
+.stat{display:flex;justify-content:space-between;align-items:center}
+.big{font-weight:800;font-size:20px}
+
+/* badges */
+.badges{display:flex;gap:8px;flex-wrap:wrap}
+.badge{padding:6px 10px;border-radius:999px;background:linear-gradient(90deg,#fff,#f0fdf4);border:1px solid rgba(2,6,23,0.04);font-weight:700}
+
+/* modals */
+.modal{position:fixed;left:0;top:0;width:100%;height:100%;display:none;align-items:center;justify-content:center;background:rgba(2,6,23,0.35);z-index:9999}
+.modal .panel{width:94%;max-width:900px;max-height:86vh;overflow:auto}
+
+/* floating bottom nav */
+.fabbar{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:14px;display:flex;gap:8px;align-items:center;background:transparent;z-index:999;
+}
+.fab{background:var(--card);border-radius:999px;padding:10px 14px;box-shadow:var(--shadow);border:1px solid rgba(2,6,23,0.04);cursor:pointer}
+
+/* confetti canvas overlay */
+#confettiCanvas{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:10000}
+
+/* diary */
+.diary{min-height:120px;border-radius:8px;border:1px dashed rgba(2,6,23,0.06);padding:8px;background:linear-gradient(180deg,#fff,#fbfeff)}
+
+/* responsive tweaks */
+@media (max-width:640px){
+  .logo{width:52px;height:52px}
+}
+</style>
+</head>
+<body data-theme="light">
+  <div class="app">
+
+    <!-- header -->
+    <header class="header">
+      <div class="logo">ACHV</div>
+      <div class="hgroup">
+        <h1 class="title">Ачивкар — Life Tracker</h1>
+        <div class="lead">Календарь, финансы, образование, дневник, ачивки — всё локально.</div>
+      </div>
+
+      <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+        <div class="small">Записей: <strong id="totalCount">0</strong></div>
+        <div class="small">Очки: <strong id="pointsTotal">0</strong></div>
+        <button class="btn ghost" id="themeToggle" title="Тёмная/светлая тема"><i class="fa-regular fa-moon"></i></button>
+      </div>
+    </header>
+
+    <!-- main area -->
+    <div class="main">
+      <!-- left column -->
+      <div>
+        <!-- calendar card -->
+        <div class="card">
+          <div class="calendar-head">
+            <div>
+              <div class="small">Календарь</div>
+              <div style="font-weight:800" id="calTitle">Месяц</div>
+            </div>
+            <div class="controls">
+              <button class="btn ghost" id="todayBtn">Сегодня</button>
+              <button class="btn ghost" id="prevBtn">◀</button>
+              <button class="btn ghost" id="nextBtn">▶</button>
+              <select id="filterSelect" class="input" style="width:160px">
+                <option value="">Фильтр: все вкладки</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="calendarContainer" style="margin-top:12px"></div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+            <div class="small">Нажми на дату — карточка дня. Долгое нажатие — быстрый шаблон. Правый клик — тоже работает.</div>
+            <div class="small">Копировать день — открой карточку дня → Копировать.</div>
+          </div>
+        </div>
+
+        <!-- tabs panel -->
+        <div class="card" style="margin-top:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <h3 class="small" style="margin:0;font-weight:800">Вкладки</h3>
+              <div class="small" style="color:var(--muted)">Выбери раздел и добавляй записи на дату</div>
+            </div>
+            <div class="controls">
+              <button class="btn ghost" id="manageTabsBtn"><i class="fa-solid fa-gear"></i></button>
+              <button class="btn ghost" id="moneyBtn"><i class="fa-solid fa-wallet"></i> Деньги</button>
+              <button class="btn" id="diaryBtn"><i class="fa-solid fa-book"></i> Дневник</button>
+            </div>
+          </div>
+
+          <div class="tabs" id="tabsRow"></div>
+
+          <div id="tabContent" style="margin-top:12px"></div>
+        </div>
+      </div>
+
+      <!-- right column -->
+      <aside>
+        <div class="card side">
+          <div>
+            <div class="small">Очки</div>
+            <div class="big" id="sidebarPoints">0</div>
+          </div>
+          <div>
+            <div class="small">Стрик</div>
+            <div class="big" id="sidebarStreak">0</div>
+          </div>
+
+          <div>
+            <div class="small">Бейджи</div>
+            <div id="badgesRow" class="badges" style="margin-top:8px"></div>
+          </div>
+
+          <div>
+            <div class="small">Деньги — кратко</div>
+            <div style="display:flex;gap:8px;align-items:center;margin-top:8px">
+              <div style="flex:1">
+                <div class="small">Баланс</div>
+                <div style="font-weight:800" id="miniBalance">0</div>
+              </div>
+              <div style="width:120px">
+                <div class="small">Цель</div>
+                <div id="miniGoal" style="font-weight:800">—</div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="small">График доходов (месяц)</div>
+            <div style="margin-top:8px;padding:8px;background:linear-gradient(180deg,#fff,#fcfeff);border-radius:8px;border:1px solid rgba(2,6,23,0.03)">
+              <canvas id="incomeChart" width="320" height="140"></canvas>
+            </div>
+          </div>
+
+          <div>
+            <div class="small">Экспорт / импорт</div>
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <button class="btn" id="exportBtn"><i class="fa-solid fa-file-export"></i></button>
+              <button class="btn ghost" id="importBtn"><i class="fa-solid fa-file-import"></i></button>
+              <input type="file" id="fileInput" accept="application/json" style="display:none" />
+            </div>
+            <div class="small" style="margin-top:8px">Экспорт скачает JSON, импорт перезапишет данные.</div>
+          </div>
+
+          <div>
+            <div style="display:flex;gap:8px">
+              <button class="btn ghost" id="undoBtn"><i class="fa-solid fa-rotate-left"></i> Отменить</button>
+              <button class="btn ghost" id="resetBtn"><i class="fa-solid fa-trash"></i> Сбросить всё</button>
+            </div>
+            <div class="small" style="margin-top:8px" id="historyInfo">История: 0</div>
+          </div>
+
+        </div>
+      </aside>
+    </div>
+
+    <div style="text-align:center;color:var(--muted);font-size:13px;margin-top:8px">Данные хранятся локально в браузере. Для синхронизации можно добавить Gist/Firebase позже.</div>
+  </div>
+
+  <!-- modal: day -->
+  <div id="dayModal" class="modal" aria-hidden="true">
+    <div class="card panel" style="width:96%;max-width:900px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div class="small">Карточка дня</div>
+          <div style="font-weight:800" id="dayModalDate">Дата</div>
+          <div class="small" id="dayModalSummary">Краткая сводка...</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn ghost" id="copyDayBtn"><i class="fa-solid fa-copy"></i> Копировать</button>
+          <button class="btn ghost" id="closeDayBtn"><i class="fa-solid fa-xmark"></i> Закрыть</button>
+        </div>
+      </div>
+
+      <hr style="margin:10px 0;border:none;border-top:1px solid rgba(2,6,23,0.04)">
+
+      <div id="dayModalContent"></div>
+    </div>
+  </div>
+
+  <!-- modal: copy -->
+  <div id="copyModal" class="modal" aria-hidden="true">
+    <div class="card panel">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div class="small">Копирование дня</div>
+          <div style="font-weight:800" id="copyFrom">Откуда</div>
+        </div>
+        <div>
+          <button class="btn ghost" id="closeCopyBtn">Отмена</button>
+        </div>
+      </div>
+
+      <div style="margin-top:10px">
+        <div class="small">Копировать в</div>
+        <input id="copyToDate" type="date" class="input" />
+      </div>
+
+      <div style="margin-top:8px">
+        <div class="small">Режим</div>
+        <select id="copyMode" class="input">
+          <option value="merge">Merge — добавить</option>
+          <option value="replace">Replace — заменить</option>
+        </select>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn" id="doCopyBtn">Копировать</button>
+        <button class="btn ghost" id="cancelCopyBtn">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- modal: money -->
+  <div id="moneyModal" class="modal" aria-hidden="true">
+    <div class="card panel">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div class="small">Money — финансы</div>
+          <div style="font-weight:800" id="moneyTitle">Баланс</div>
+        </div>
+        <div>
+          <button class="btn ghost" id="closeMoneyBtn">Закрыть</button>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+        <div>
+          <div class="small">Цель</div>
+          <input id="moneyGoal" class="input" placeholder="Целевая сумма" />
+        </div>
+        <div>
+          <div class="small">Имеющиеся средства</div>
+          <input id="moneyCurrent" class="input" placeholder="Сейчас" />
+        </div>
+        <div>
+          <div class="small">Инвестиции</div>
+          <input id="moneyInvest" class="input" placeholder="Инвестиции" />
+        </div>
+        <div>
+          <div class="small">Сбережения</div>
+          <input id="moneySave" class="input" placeholder="Сбережения" />
+        </div>
+      </div>
+
+      <hr style="margin:10px 0;border:none;border-top:1px solid rgba(2,6,23,0.04)">
+
+      <div style="display:flex;gap:8px;align-items:center">
+        <select id="transType" class="input" style="width:140px">
+          <option value="income">Доход</option>
+          <option value="expense">Расход</option>
+        </select>
+        <input id="transAmount" class="input" placeholder="Сумма" style="width:140px" />
+        <input id="transDate" type="date" class="input" style="width:160px" />
+        <input id="transNote" class="input" placeholder="Комментарий" style="flex:1" />
+        <button class="btn" id="addTransBtn">Добавить</button>
+      </div>
+
+      <div style="margin-top:12px">
+        <div class="small">Транзакции (последние)</div>
+        <div id="transList" style="margin-top:8px;max-height:220px;overflow:auto"></div>
+      </div>
+
+      <div style="margin-top:12px">
+        <div class="small">Статистика</div>
+        <div id="moneyStats" class="small" style="margin-top:8px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- modal: diary -->
+  <div id="diaryModal" class="modal" aria-hidden="true">
+    <div class="card panel">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div class="small">Дневник</div>
+          <div style="font-weight:800" id="diaryDate">Дата</div>
+        </div>
+        <div>
+          <button class="btn ghost" id="closeDiaryBtn">Закрыть</button>
+        </div>
+      </div>
+
+      <div style="margin-top:10px">
+        <textarea id="diaryText" class="input diary" placeholder="Пиши здесь..."></textarea>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="btn" id="saveDiaryBtn">Сохранить</button>
+          <button class="btn ghost" id="clearDiaryBtn">Очистить</button>
+        </div>
+      </div>
+
+      <div style="margin-top:10px">
+        <div class="small">Последние записи</div>
+        <div id="diaryList" style="margin-top:8px;max-height:220px;overflow:auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- confetti canvas -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- floating bar -->
+  <div class="fabbar">
+    <div class="fab" id="fabCalendar" title="Календарь"><i class="fa-solid fa-calendar-days"></i></div>
+    <div class="fab" id="fabMoney" title="Деньги"><i class="fa-solid fa-wallet"></i></div>
+    <div class="fab" id="fabDiary" title="Дневник"><i class="fa-solid fa-book"></i></div>
+    <div class="fab" id="fabTop" title="Наверх"><i class="fa-solid fa-arrow-up"></i></div>
+  </div>
+
+<script>
+/* ============================================================
+   ACHV — single-file advanced app
+   - FullCalendar, Chart.js via CDN
+   - localStorage persistence
+   - themes, confetti, floating menu
+   - features requested by user
+   ============================================================ */
+
+/* -------------
+   Constants
+   ------------- */
+const LS_KEY = 'achv_pro_full_v1';
+const DEFAULT_TABS = [
+  { id:'personal', title:'Личное', color:'#06b6d4', fields:[ {id:'minutes',type:'number',label:'Мин занятия'}, {id:'mood',type:'select',label:'Настроение', options:['😐','🙂','😀','🔥'] } ] },
+  { id:'health', title:'Здоровье', color:'#ef4444', fields:[ {id:'sleep',type:'number', label:'Часы сна'}, {id:'workout',type:'checkbox',label:'Тренировка'}, {id:'water',type:'number',label:'Стаканов воды'} ] },
+  { id:'finance', title:'Финансы', color:'#34d399', fields:[ {id:'income_day',type:'number',label:'Доходы за день'}, {id:'expense_day',type:'number',label:'Расходы за день'} ] },
+  { id:'relations', title:'Отношения', color:'#f59e0b', fields:[ {id:'contact',type:'text',label:'Контакт'}, {id:'quality',type:'select',label:'Качество',options:['Нейтрально','Тепло','Конфликтно']} ] },
+  { id:'work', title:'Работа', color:'#7c3aed', fields:[ {id:'task',type:'text',label:'Задача'}, {id:'hours',type:'number',label:'Часы'} ] },
+  { id:'education', title:'Образование', color:'#0ea5e9', fields:[] },
+  { id:'goals', title:'Цели', color:'#ec4899', fields:[ {id:'goal',type:'text',label:'Цель'}, {id:'progress',type:'number',label:'Прогресс %'} ] }
+];
+
+const BADGE_RULES = [
+  {id:'newbie', title:'Новичок', need:20},
+  {id:'regular', title:'Регуляр', need:100},
+  {id:'pro', title:'Про', need:400},
+  {id:'streak7', title:'Стрик 7', kind:'streak', need:7}
+];
+
+/* -------------
+   State
+   ------------- */
+let state = {
+  tabs: JSON.parse(JSON.stringify(DEFAULT_TABS)),
+  items: [], // records: {id, tabId, date, title, pts, done, data, created}
+  diary: {}, // date -> text
+  money: { goal:0, current:0, invest:0, save:0, transactions: [] }, // transactions {id,date,type,amount,note}
+  badges: [],
+  points: 0,
+  history: []
+};
+
+let calendar = null;
+let activeTab = state.tabs[0].id;
+let selectedDate = (new Date()).toISOString().slice(0,10);
+let copySourceDate = null;
+let incomeChart = null;
+
+/* -------------
+   Helpers
+   ------------- */
+const uid = ()=> 'id_' + Math.random().toString(36).slice(2,9);
+const todayISO = (d=new Date()) => d.toISOString().slice(0,10);
+function el(i){ return document.getElementById(i); }
+function safeParse(s, fallback){ try{ return JSON.parse(s);}catch(e){ return fallback; } }
+function escapeHtml(s){ if(s==null) return ''; return String(s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[m])); }
+
+/* -------------
+   Persistence
+   ------------- */
+function loadState(){
+  const raw = localStorage.getItem(LS_KEY);
+  if(raw){
+    const parsed = safeParse(raw, null);
+    if(parsed){
+      state = Object.assign({}, state, parsed);
+      if(!state.tabs || state.tabs.length===0) state.tabs = JSON.parse(JSON.stringify(DEFAULT_TABS));
+      if(!Array.isArray(state.items)) state.items = [];
+      if(!state.money) state.money = { goal:0, current:0, invest:0, save:0, transactions:[] };
+      if(!state.history) state.history = [];
+    }
+  } else {
+    saveState(false,'init');
+  }
+}
+function saveState(pushHistory=true, note='save'){
+  if(pushHistory){
+    const snap = { t:new Date().toISOString(), note, snapshot: JSON.stringify({tabs:state.tabs, items:state.items, diary:state.diary, money:state.money, badges:state.badges, points:state.points}) };
+    state.history = state.history || [];
+    state.history.unshift(snap);
+    if(state.history.length>120) state.history.length=120;
+  }
+  recalcPointsBadges();
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){ console.error('save error', e); }
+  renderAll();
+}
+
+/* -------------
+   Import/Export
+   ------------- */
+function exportJSON(){
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = `achv_export_${todayISO()}.json`; a.click();
+  URL.revokeObjectURL(url);
+}
+function importJSON(file){
+  const reader = new FileReader();
+  reader.onload = e=>{
+    try{
+      const data = JSON.parse(e.target.result);
+      if(!data) return alert('Неверный файл');
+      if(!confirm('Импорт перезапишет текущие данные. Продолжить?')) return;
+      state = data;
+      if(!state.tabs || state.tabs.length===0) state.tabs = JSON.parse(JSON.stringify(DEFAULT_TABS));
+      if(!state.money) state.money = { goal:0, current:0, invest:0, save:0, transactions:[] };
+      saveState(false,'import');
+      alert('Импорт выполнен');
+    }catch(err){ alert('Ошибка импорта: ' + err.message); }
+  };
+  reader.readAsText(file);
+}
+
+/* -------------
+   Records CRUD
+   ------------- */
+function addRecord({tabId, date, title, pts=0, done=false, data={}}){
+  const r = { id: uid(), tabId, date, title, pts: Number(pts)||0, done: !!done, data: data||{}, created: new Date().toISOString() };
+  state.items.push(r);
+  saveState(true,'add');
+  maybeCheckBadges();
+  return r;
+}
+function removeRecord(id){ const idx = state.items.findIndex(x=>x.id===id); if(idx>=0){ state.items.splice(idx,1); saveState(true,'remove'); } }
+function toggleDone(id){ const it = state.items.find(x=>x.id===id); if(it){ it.done = !it.done; saveState(true,'toggle'); maybeCheckBadges(); } }
+function updateRecord(id, patch){ const it = state.items.find(x=>x.id===id); if(it){ Object.assign(it, patch); saveState(true,'update'); } }
+
+/* -------------
+   Diary
+   ------------- */
+function saveDiary(date, text){ if(text && text.trim()!=='') state.diary[date] = text.trim(); else delete state.diary[date]; saveState(true,'diary'); }
+function getDiary(date){ return state.diary[date] || ''; }
+
+/* -------------
+   Money
+   ------------- */
+function addTransaction({date, type, amount, note=''}){
+  state.money.transactions = state.money.transactions || [];
+  const t = { id: uid(), date, type, amount: Number(amount)||0, note, created: new Date().toISOString() };
+  state.money.transactions.unshift(t);
+  if(type === 'income') state.money.current = Number(state.money.current||0) + Number(amount||0);
+  if(type === 'expense') state.money.current = Number(state.money.current||0) - Number(amount||0);
+  saveState(true,'trans-add');
+  return t;
+}
+function removeTransaction(id){ state.money.transactions = (state.money.transactions||[]).filter(t=>t.id!==id); saveState(true,'trans-remove'); }
+function editTransaction(id, patch){ const t = (state.money.transactions||[]).find(x=>x.id===id); if(t){ Object.assign(t, patch); saveState(true,'trans-edit'); } }
+function getMoneySummary(from, to){
+  from = from || todayISO();
+  to   = to   || from;
+  const tr = (state.money.transactions || []).filter(t=>t.date >= from && t.date <= to);
+  const income = tr.filter(t=>t.type==='income').reduce((s,x)=>s + Number(x.amount||0),0);
+  const expense = tr.filter(t=>t.type==='expense').reduce((s,x)=>s + Number(x.amount||0),0);
+  return { income, expense, balance: income - expense };
+}
+function weekStart(dateStr){ const d = new Date(dateStr); const day = d.getDay(); const delta = (day===0 ? -6 : 1 - day); d.setDate(d.getDate() + delta); return todayISO(d); }
+
+/* -------------
+   Badges & points
+   ------------- */
+function recalcPointsBadges(){
+  state.points = state.items.filter(x=>x.done).reduce((s,i)=>s + (Number(i.pts)||0), 0);
+  const earned = new Set(state.badges || []);
+  for(const b of BADGE_RULES.filter(x=>!x.kind)){
+    if(state.points >= b.need) earned.add(b.id); else earned.delete(b.id);
+  }
+  // streak
+  const doneDates = new Set(state.items.filter(i=>i.done).map(i=>i.date));
+  let streak = 0; let d = new Date();
+  while(true){
+    const iso = todayISO(d);
+    if(doneDates.has(iso)){ streak++; d.setDate(d.getDate()-1); } else break;
+  }
+  if(streak >= 7) earned.add('streak7'); else earned.delete('streak7');
+  state.badges = Array.from(earned);
+  state.streak = streak;
+}
+function maybeCheckBadges(){
+  // simple: when new badge earned, show confetti
+  const before = new Set(state.badges || []);
+  recalcPointsBadges();
+  const after = new Set(state.badges || []);
+  for(const b of after){
+    if(!before.has(b)){ showConfetti(); toast(`Бейдж получен: ${b}`, 3000); }
+  }
+}
+
+/* -------------
+   UI: Calendar using FullCalendar
+   ------------- */
+function initCalendar(){
+  const container = el('calendarContainer');
+  container.innerHTML = '<div id="fcRoot"></div>';
+  const fcEl = document.getElementById('fcRoot');
+  calendar = new FullCalendar.Calendar(fcEl, {
+    initialView: 'dayGridMonth',
+    headerToolbar: false,
+    height: 'auto',
+    dateClick: function(info){ openDayModal(info.dateStr); },
+    eventClick: function(info){ openDayModal(info.event.startStr.slice(0,10)); },
+    events: function(fetchInfo, successCallback){
+      const filter = el('filterSelect').value || '';
+      const events = state.items.filter(it => !filter || it.tabId === filter).map(it => ({
+        id: it.id,
+        title: (it.pts ? `(${it.pts}pt) ` : '') + it.title.slice(0,28),
+        start: it.date,
+        allDay: true,
+        backgroundColor: getTabColor(it.tabId),
+        borderColor: getTabColor(it.tabId),
+        textColor: '#04203a'
+      }));
+      successCallback(events);
+    }
+  });
+  calendar.render();
+  calendar.on('datesSet', ()=>{ el('calTitle').textContent = calendar.view.title; renderIncomeChart(); });
+}
+
+/* -------------
+   Render helpers
+   ------------- */
+function getTabColor(id){ const t = state.tabs.find(x=>x.id===id); return t ? t.color : '#06b6d4'; }
+
+function fillFilter(){
+  const sel = el('filterSelect'); sel.innerHTML = '<option value="">Фильтр: все вкладки</option>';
+  for(const t of state.tabs){ const o = document.createElement('option'); o.value = t.id; o.textContent = t.title; sel.appendChild(o); }
+  sel.onchange = ()=> renderCalendarEvents();
+}
+
+function renderTabsRow(){
+  const row = el('tabsRow'); row.innerHTML = '';
+  for(const t of state.tabs){
+    const d = document.createElement('div'); d.className = 'tab' + (t.id===activeTab ? ' active' : ''); d.textContent = t.title;
+    d.style.border = `1px solid ${t.color || 'rgba(2,6,23,0.06)'}`;
+    d.onclick = ()=>{ activeTab = t.id; selectedDate = todayISO(); renderTabContent(); renderCalendarEvents(); };
+    row.appendChild(d);
+  }
+}
+
+/* -------------
+   Render tab content
+   ------------- */
+function renderTabContent(){
+  const container = el('tabContent'); container.innerHTML = '';
+  const tab = state.tabs.find(x=>x.id === activeTab);
+  if(!tab) return;
+  if(tab.id === 'education'){
+    const header = document.createElement('div'); header.style.display='flex'; header.style.justifyContent='space-between'; header.innerHTML = `<div style="font-weight:800">${tab.title}</div><div class="small">Дата: <strong>${selectedDate}</strong></div>`;
+    container.appendChild(header);
+
+    // books
+    const booksCard = document.createElement('div'); booksCard.className='card'; booksCard.style.marginTop='8px';
+    booksCard.innerHTML = `<div style="font-weight:700">Книги</div><div class="small">Добавляй книги и фиксируй прочитанные страницы</div>`;
+    const booksForm = document.createElement('div'); booksForm.className='form'; booksForm.style.marginTop='8px';
+    const bTitle = document.createElement('input'); bTitle.className='input'; bTitle.placeholder='Название книги';
+    const bRead = document.createElement('input'); bRead.className='input'; bRead.type='number'; bRead.placeholder='Прочитано страниц';
+    const bTotal = document.createElement('input'); bTotal.className='input'; bTotal.type='number'; bTotal.placeholder='Всего страниц (опц.)';
+    const addBookBtn = document.createElement('button'); addBookBtn.className='btn'; addBookBtn.textContent='Добавить книгу';
+    addBookBtn.onclick = ()=>{
+      const t = bTitle.value.trim() || 'Книга'; const read = Number(bRead.value)||0; const total = Number(bTotal.value)||0;
+      addRecord({tabId:'education', date:selectedDate, title:`Книга: ${t}`, pts:0, done:true, data:{kind:'book', read, total}});
+      bTitle.value=''; bRead.value=''; bTotal.value='';
+      renderAll();
+    };
+    booksForm.appendChild(bTitle); booksForm.appendChild(bRead); booksForm.appendChild(bTotal); booksForm.appendChild(addBookBtn);
+    booksCard.appendChild(booksForm);
+    container.appendChild(booksCard);
+
+    // courses
+    const coursesCard = document.createElement('div'); coursesCard.className='card'; coursesCard.style.marginTop='8px';
+    coursesCard.innerHTML = `<div style="font-weight:700">Курсы</div><div class="small">Добавляй изученные разделы</div>`;
+    const coursesForm = document.createElement('div'); coursesForm.className='form'; coursesForm.style.marginTop='8px';
+    const cTitle = document.createElement('input'); cTitle.className='input'; cTitle.placeholder='Название курса';
+    const cParts = document.createElement('input'); cParts.className='input'; cParts.type='number'; cParts.placeholder='Разделов изучено';
+    const addCourseBtn = document.createElement('button'); addCourseBtn.className='btn'; addCourseBtn.textContent='Добавить курс';
+    addCourseBtn.onclick = ()=>{ const t = cTitle.value.trim()||'Курс'; const p = Number(cParts.value)||0; addRecord({tabId:'education', date:selectedDate, title:`Курс: ${t}`, pts:0, done:true, data:{kind:'course', parts:p}}); cTitle.value=''; cParts.value=''; renderAll(); };
+    coursesForm.appendChild(cTitle); coursesForm.appendChild(cParts); coursesForm.appendChild(addCourseBtn);
+    coursesCard.appendChild(coursesForm);
+    container.appendChild(coursesCard);
+
+    // articles
+    const articlesCard = document.createElement('div'); articlesCard.className='card'; articlesCard.style.marginTop='8px';
+    articlesCard.innerHTML = `<div style="font-weight:700">Статьи</div><div class="small">Фиксируй прочитанные статьи</div>`;
+    const articlesForm = document.createElement('div'); articlesForm.className='form'; articlesForm.style.marginTop='8px';
+    const aTitle = document.createElement('input'); aTitle.className='input'; aTitle.placeholder='Тема/источник';
+    const aCount = document.createElement('input'); aCount.className='input'; aCount.type='number'; aCount.placeholder='Количество статей';
+    const addArticleBtn = document.createElement('button'); addArticleBtn.className='btn'; addArticleBtn.textContent='Добавить статьи';
+    addArticleBtn.onclick = ()=>{ const t = aTitle.value.trim()||'Статьи'; const c = Number(aCount.value)||0; addRecord({tabId:'education', date:selectedDate, title:`Статьи: ${t}`, pts:0, done:true, data:{kind:'article', count:c}}); aTitle.value=''; aCount.value=''; renderAll(); };
+    articlesForm.appendChild(aTitle); articlesForm.appendChild(aCount); articlesForm.appendChild(addArticleBtn);
+    articlesCard.appendChild(articlesForm);
+    container.appendChild(articlesCard);
+
+    // today's list
+    const listTitle = document.createElement('div'); listTitle.className='small'; listTitle.style.marginTop='10px'; listTitle.textContent = `Образование — записи на ${selectedDate}`;
+    container.appendChild(listTitle);
+    const listWrap = document.createElement('div'); listWrap.className='list';
+    const edItems = state.items.filter(i=>i.tabId==='education' && i.date===selectedDate);
+    if(edItems.length===0) listWrap.innerHTML = '<div class="small">Пусто</div>';
+    for(const it of edItems){ const row=document.createElement('div'); row.className='item'; const meta=document.createElement('div'); meta.className='meta'; meta.innerHTML=`<div style="font-weight:700">${escapeHtml(it.title)} ${it.done?'<span class="small" style="color:green">· выполнено</span>':''}</div><div class="small">${Object.entries(it.data||{}).map(([k,v])=>v!==''?`${k}: ${v}`:'').filter(Boolean).join(' · ')}</div>`; const controls=document.createElement('div'); controls.style.display='flex'; controls.style.gap='8px'; const del=document.createElement('button'); del.className='btn ghost'; del.textContent='Удалить'; del.onclick=()=>{ if(confirm('Удалить запись?')) removeRecord(it.id); }; controls.appendChild(del); row.appendChild(meta); row.appendChild(controls); listWrap.appendChild(row); }
+    container.appendChild(listWrap);
+    return;
+  }
+
+  // generic tab
+  const header = document.createElement('div'); header.style.display='flex'; header.style.justifyContent='space-between'; header.innerHTML = `<div style="font-weight:800">${tab.title}</div><div class="small">Дата: <strong>${selectedDate}</strong></div>`;
+  container.appendChild(header);
+
+  const form = document.createElement('div'); form.className='form';
+  const titleInp = document.createElement('input'); titleInp.className='input'; titleInp.placeholder='Короткое название (напр. Пробежка 30мин)';
+  const row = document.createElement('div'); row.className='row';
+  const ptsInp = document.createElement('input'); ptsInp.className='input'; ptsInp.type='number'; ptsInp.placeholder='Очки'; ptsInp.value=10;
+  const dateInp = document.createElement('input'); dateInp.className='input'; dateInp.type='date'; dateInp.value = selectedDate;
+  row.appendChild(ptsInp); row.appendChild(dateInp);
+  form.appendChild(titleInp); form.appendChild(row);
+
+  for(const f of tab.fields || []){
+    if(f.type === 'checkbox'){
+      const lab = document.createElement('label'); lab.style.display='flex'; lab.style.alignItems='center'; lab.style.gap='8px'; const cb=document.createElement('input'); cb.type='checkbox'; lab.appendChild(cb); lab.appendChild(document.createTextNode(f.label)); lab.dataset.field=f.id; form.appendChild(lab);
+    } else if(f.type === 'select'){
+      const sel = document.createElement('select'); sel.className='input'; sel.dataset.field=f.id; for(const o of f.options) { const opt = document.createElement('option'); opt.value=o; opt.textContent=o; sel.appendChild(opt); } form.appendChild(sel);
+    } else {
+      const inp = document.createElement('input'); inp.className='input'; inp.type=f.type||'text'; inp.placeholder=f.label; inp.dataset.field=f.id; form.appendChild(inp);
+    }
+  }
+
+  const actions = document.createElement('div'); actions.className='controls';
+  const addBtn = document.createElement('button'); addBtn.className='btn'; addBtn.textContent='Добавить';
+  const addDoneBtn = document.createElement('button'); addDoneBtn.className='btn ghost'; addDoneBtn.textContent='Добавить и отметить';
+  addBtn.onclick = ()=>{
+    const title = titleInp.value.trim() || tab.title;
+    const pts = Number(ptsInp.value)||0; const date = dateInp.value||selectedDate; const data = {};
+    for(const f of tab.fields || []){
+      const elF = form.querySelector(`[data-field="${f.id}"]`); if(!elF) continue;
+      if(f.type==='checkbox') data[f.id] = elF.querySelector('input')? elF.querySelector('input').checked : false; else data[f.id] = elF.value || '';
+    }
+    addRecord({tabId:tab.id, date, title, pts, done:false, data});
+    titleInp.value=''; ptsInp.value=10;
+  };
+  addDoneBtn.onclick = ()=>{
+    const title = titleInp.value.trim() || tab.title;
+    const pts = Number(ptsInp.value)||0; const date = dateInp.value||selectedDate; const data = {};
+    for(const f of tab.fields || []){
+      const elF = form.querySelector(`[data-field="${f.id}"]`); if(!elF) continue;
+      if(f.type==='checkbox') data[f.id] = elF.querySelector('input')? elF.querySelector('input').checked : false; else data[f.id] = elF.value || '';
+    }
+    addRecord({tabId:tab.id, date, title, pts, done:true, data});
+    titleInp.value=''; ptsInp.value=10;
+  };
+  actions.appendChild(addBtn); actions.appendChild(addDoneBtn); form.appendChild(actions);
+  container.appendChild(form);
+
+  // list
+  const listTitle = document.createElement('div'); listTitle.className='small'; listTitle.style.marginTop='12px'; listTitle.textContent = `Записи ${tab.title} на ${selectedDate}`;
+  container.appendChild(listTitle);
+  const listWrap = document.createElement('div'); listWrap.className='list';
+  const items = state.items.filter(i=>i.tabId===tab.id && i.date===selectedDate).sort((a,b)=>b.created.localeCompare(a.created));
+  if(items.length===0) listWrap.innerHTML = '<div class="small">Пусто</div>';
+  for(const it of items){
+    const row = document.createElement('div'); row.className='item';
+    const meta = document.createElement('div'); meta.className='meta'; meta.innerHTML = `<div style="font-weight:700">${escapeHtml(it.title)} ${it.done?'<span class="small" style="color:green">· выполнено</span>':''}</div><div class="small">${Object.entries(it.data||{}).map(([k,v])=> v!==''?`${k}: ${v}`:'').filter(Boolean).join(' · ')}</div>`;
+    const controls = document.createElement('div'); controls.style.display='flex'; controls.style.gap='8px';
+    const ptsBadge = document.createElement('div'); ptsBadge.className='badge'; ptsBadge.textContent = `${it.pts || 0} pt`;
+    const toggle = document.createElement('button'); toggle.className='btn ghost'; toggle.textContent = it.done ? 'Снять' : 'Отметить'; toggle.onclick = ()=> toggleDone(it.id);
+    const edit = document.createElement('button'); edit.className='btn ghost'; edit.textContent='Ред.'; edit.onclick = ()=> editRecordPrompt(it.id);
+    const del = document.createElement('button'); del.className='btn ghost'; del.textContent='Удалить'; del.onclick = ()=> { if(confirm('Удалить?')) removeRecord(it.id); };
+    controls.appendChild(ptsBadge); controls.appendChild(toggle); controls.appendChild(edit); controls.appendChild(del);
+    row.appendChild(meta); row.appendChild(controls); listWrap.appendChild(row);
+  }
+  container.appendChild(listWrap);
+}
+
+/* -------------
+   Day modal
+   ------------- */
+function openDayModal(date){
+  selectedDate = date;
+  el('dayModal').style.display = 'flex'; el('dayModal').setAttribute('aria-hidden','false');
+  el('dayModalDate').textContent = date;
+  // summary
+  const perTab = {}; for(const t of state.tabs) perTab[t.id] = {count:0, pts:0};
+  for(const it of state.items.filter(i=>i.date===date)){ perTab[it.tabId].count++; perTab[it.tabId].pts += Number(it.pts)||0; }
+  let summary = '';
+  for(const t of state.tabs) if(perTab[t.id].count > 0) summary += `${t.title}: ${perTab[t.id].count} / ${perTab[t.id].pts}пт · `;
+  const money = getMoneySummary(date,date); if(money.income||money.expense) summary += `Деньги: +${money.income} / -${money.expense} · `;
+  const diary = getDiary(date); if(diary) summary += `Дневник: ${diary.slice(0,80)}${diary.length>80?'…':''}`;
+  if(!summary) summary = 'Пусто';
+  el('dayModalSummary').textContent = summary;
+
+  // build content
+  const content = el('dayModalContent'); content.innerHTML = '';
+  for(const t of state.tabs){
+    const items = state.items.filter(i=>i.date===date && i.tabId===t.id);
+    if(items.length===0) continue;
+    const sec = document.createElement('div'); sec.style.marginBottom='10px';
+    sec.innerHTML = `<div style="font-weight:800">${t.title} (${items.length})</div>`;
+    const list = document.createElement('div'); list.style.marginTop='6px';
+    for(const it of items){
+      const row = document.createElement('div'); row.className='item';
+      const meta = document.createElement('div'); meta.className='meta'; meta.innerHTML = `<div style="font-weight:700">${escapeHtml(it.title)} ${it.done?'<span class="small" style="color:green">· выполнено</span>':''}</div><div class="small">${Object.entries(it.data||{}).map(([k,v])=> v!==''?`${k}: ${v}`:'').filter(Boolean).join(' · ')}</div>`;
+      const ctr = document.createElement('div'); ctr.style.display='flex'; ctr.style.gap='8px';
+      const p = document.createElement('div'); p.className='badge'; p.textContent = `${it.pts || 0} pt`;
+      const toggle = document.createElement('button'); toggle.className='btn ghost'; toggle.textContent = it.done ? 'Снять' : 'Отметить'; toggle.onclick = ()=> toggleDone(it.id);
+      const edit = document.createElement('button'); edit.className='btn ghost'; edit.textContent='Ред.'; edit.onclick = ()=> editRecordPrompt(it.id);
+      const del = document.createElement('button'); del.className='btn ghost'; del.textContent='Удалить'; del.onclick = ()=> { if(confirm('Удалить?')) removeRecord(it.id); };
+      ctr.appendChild(p); ctr.appendChild(toggle); ctr.appendChild(edit); ctr.appendChild(del);
+      row.appendChild(meta); row.appendChild(ctr); list.appendChild(row);
+    }
+    sec.appendChild(list); content.appendChild(sec);
+  }
+
+  // money
+  const moneySec = document.createElement('div'); moneySec.style.marginTop='8px';
+  const mm = getMoneySummary(date,date);
+  moneySec.innerHTML = `<div style="font-weight:800">Деньги</div><div class="small">Доход: <strong style="color:green">${mm.income}</strong> · Расход: <strong style="color:red">${mm.expense}</strong></div>`;
+  content.appendChild(moneySec);
+
+  // diary
+  if(diary){
+    const dsec = document.createElement('div'); dsec.style.marginTop='10px';
+    dsec.innerHTML = `<div style="font-weight:800">Дневник</div><div class="small" style="white-space:pre-wrap;margin-top:6px">${escapeHtml(diary)}</div>`;
+    content.appendChild(dsec);
+  }
+
+  el('copyDayBtn').onclick = ()=> openCopyModal(date);
+}
+function closeDayModal(){ el('dayModal').style.display='none'; el('dayModal').setAttribute('aria-hidden','true'); }
+
+/* -------------
+   Copy day
+   ------------- */
+function openCopyModal(from){
+  copySourceDate = from;
+  el('copyModal').style.display='flex'; el('copyModal').setAttribute('aria-hidden','false');
+  el('copyFrom').textContent = from;
+  el('copyToDate').value = todayISO();
+}
+function closeCopyModal(){ el('copyModal').style.display='none'; el('copyModal').setAttribute('aria-hidden','true'); copySourceDate=null; }
+function doCopy(){
+  const to = el('copyToDate').value; const mode = el('copyMode').value;
+  if(!copySourceDate || !to) return alert('Выберите даты');
+  const src = state.items.filter(i=>i.date===copySourceDate);
+  if(mode === 'replace'){
+    state.items = state.items.filter(i=>i.date !== to);
+    delete state.diary[to];
+  }
+  for(const it of src){
+    const copy = JSON.parse(JSON.stringify(it)); copy.id = uid(); copy.date = to; copy.created = new Date().toISOString(); state.items.push(copy);
+  }
+  if(state.diary[copySourceDate]){ if(mode==='replace' || !state.diary[to]) state.diary[to] = state.diary[copySourceDate]; }
+  saveState(true,'copy-day');
+  closeCopyModal();
+  toast(`Скопировано ${src.length} записей в ${to}`, 2500);
+}
+
+/* -------------
+   Money UI
+   ------------- */
+function openMoneyModal(){ el('moneyModal').style.display='flex'; el('moneyModal').setAttribute('aria-hidden','false'); el('moneyGoal').value = state.money.goal||''; el('moneyCurrent').value = state.money.current||''; el('moneyInvest').value = state.money.invest||''; el('moneySave').value = state.money.save||''; renderTransList(); renderMoneyStats(); }
+function closeMoneyModal(){ el('moneyModal').style.display='none'; el('moneyModal').setAttribute('aria-hidden','true'); }
+function saveMoneyFields(){ state.money.goal = Number(el('moneyGoal').value) || 0; state.money.current = Number(el('moneyCurrent').value) || 0; state.money.invest = Number(el('moneyInvest').value) || 0; state.money.save = Number(el('moneySave').value) || 0; saveState(true,'money-save'); }
+function renderTransList(){
+  const wrap = el('transList'); wrap.innerHTML = '';
+  const list = state.money.transactions || [];
+  if(list.length===0) wrap.innerHTML = '<div class="small">Транзакций нет</div>';
+  for(const t of list.slice(0,200)){
+    const row = document.createElement('div'); row.className='item';
+    const meta = document.createElement('div'); meta.className='meta'; meta.innerHTML = `<div style="font-weight:700">${t.type==='income'?'+':'-'} ${t.amount} · ${t.date}</div><div class="small">${escapeHtml(t.note||'')}</div>`;
+    const ctr = document.createElement('div'); ctr.style.display='flex'; ctr.style.gap='8px';
+    const del = document.createElement('button'); del.className='btn ghost'; del.textContent='Удалить'; del.onclick = ()=> { if(confirm('Удалить транзакцию?')) removeTransaction(t.id); };
+    ctr.appendChild(del); row.appendChild(meta); row.appendChild(ctr); wrap.appendChild(row);
+  }
+}
+function renderMoneyStats(){
+  const today = todayISO(); const week = weekStart(today); const monthStart = (new Date(new Date().getFullYear(), new Date().getMonth(), 1)).toISOString().slice(0,10); const yearStart = `${new Date().getFullYear()}-01-01`;
+  const sDay = getMoneySummary(today,today), sWeek = getMoneySummary(week,today), sMonth = getMoneySummary(monthStart,today), sYear = getMoneySummary(yearStart,today);
+  el('moneyStats').innerHTML = `Сегодня: +${sDay.income} / -${sDay.expense}<br>Неделя: +${sWeek.income} / -${sWeek.expense}<br>Месяц: +${sMonth.income} / -${sMonth.expense}<br>Год: +${sYear.income} / -${sYear.expense}<br><div style="margin-top:6px">Текущий: ${state.money.current||0} · Инвест: ${state.money.invest||0} · Сбережения: ${state.money.save||0}</div>`;
+  el('moneyTitle').textContent = `Баланс: ${state.money.current || 0}`;
+  el('miniBalance').textContent = state.money.current || 0;
+  el('miniGoal').textContent = state.money.goal || '—';
+}
+function addTransHandler(){
+  const type = el('transType').value; const amount = Number(el('transAmount').value)||0; const date = el('transDate').value || todayISO(); const note = el('transNote').value || '';
+  if(!amount) return alert('Введите сумму');
+  addTransaction({date, type, amount, note});
+  el('transAmount').value=''; el('transNote').value=''; el('transDate').value = todayISO(); renderTransList(); renderMoneyStats(); 
+}
+function addTransaction(payload){
+  state.money.transactions = state.money.transactions || [];
+  const t = { id: uid(), date: payload.date, type: payload.type, amount: Number(payload.amount)||0, note: payload.note||'', created:new Date().toISOString() };
+  state.money.transactions.unshift(t);
+  if(payload.type === 'income') state.money.current = Number(state.money.current||0) + Number(payload.amount||0);
+  if(payload.type === 'expense') state.money.current = Number(state.money.current||0) - Number(payload.amount||0);
+  saveState(true,'add-transaction');
+  return t;
+}
+
+/* -------------
+   Edit record prompt
+   ------------- */
+function editRecordPrompt(id){
+  const it = state.items.find(x=>x.id===id); if(!it) return;
+  const nt = prompt('Название', it.title); if(nt === null) return;
+  const npts = prompt('Очки', String(it.pts || 0)); if(npts === null) return;
+  const done = confirm('Отметить как выполнено? (OK = да)');
+  try{ updateRecord(id, { title: nt, pts: Number(npts)||0, done }); }catch(e){ alert('Ошибка'); }
+}
+
+/* -------------
+   Undo & reset
+   ------------- */
+function undo(){
+  if(!state.history || state.history.length===0) return alert('Нет истории');
+  const last = state.history.shift(); if(!last) return alert('Нет истории');
+  try{
+    const snap = JSON.parse(last.snapshot);
+    state.tabs = snap.tabs || state.tabs;
+    state.items = snap.items || state.items;
+    state.diary = snap.diary || state.diary;
+    state.money = snap.money || state.money;
+    state.badges = snap.badges || state.badges;
+    state.points = snap.points || state.points;
+    saveState(false,'undo');
+    alert('Восстановлено: ' + (last.note || last.t));
+  }catch(e){ alert('Ошибка восстановления: ' + e.message); }
+}
+function resetAll(){ if(!confirm('Сбросить все данные? Это необратимо.')) return; state = { tabs: JSON.parse(JSON.stringify(DEFAULT_TABS)), items: [], diary: {}, money:{goal:0,current:0,invest:0,save:0,transactions:[]}, badges:[], points:0, history:[] }; saveState(true,'reset'); }
+
+/* -------------
+   Charts (income)
+   ------------- */
+function renderIncomeChart(){
+  const canvas = el('incomeChart'); if(!canvas) return;
+  const base = new Date(); const year = base.getFullYear(), month = base.getMonth();
+  const days = new Date(year, month+1, 0).getDate();
+  const labels = [], data = [];
+  for(let d=1; d<=days; d++){
+    const iso = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const s = getMoneySummary(iso,iso);
+    labels.push(String(d)); data.push(s.income || 0);
+  }
+  if(incomeChart) incomeChart.destroy();
+  incomeChart = new Chart(canvas.getContext('2d'), { type:'line', data:{ labels, datasets:[{ label:'Доход', data, borderColor:'#06b6d4', backgroundColor:'rgba(6,182,212,0.12)', fill:true, tension:0.25 }] }, options:{ responsive:true, maintainAspectRatio:false, scales:{ y:{ beginAtZero:true } } }});
+}
+
+/* -------------
+   Re-render calendar events
+   ------------- */
+function renderCalendarEvents(){ if(calendar) calendar.refetchEvents(); }
+
+/* -------------
+   Sidebar render
+   ------------- */
+function renderSidebar(){
+  recalcPointsBadges();
+  el('pointsTotal').textContent = state.points || 0;
+  el('sidebarPoints').textContent = state.points || 0;
+  el('sidebarStreak').textContent = state.streak || 0;
+  el('totalCount').textContent = state.items.length || 0;
+  // badges
+  const br = el('badgesRow'); br.innerHTML = '';
+  for(const b of BADGE_RULES){ const have = (state.badges || []).includes(b.id); const be = document.createElement('div'); be.className='badge'; be.style.opacity = have?1:0.35; be.textContent = `${have? '🏆' : '🔒'} ${b.title} ${b.need?('· '+b.need+'pt'):''}`; br.appendChild(be); }
+  renderMoneyStats(); renderIncomeChart();
+  el('historyInfo').textContent = `История: ${state.history?state.history.length:0}`;
+}
+
+/* -------------
+   Render all
+   ------------- */
+function renderAll(){
+  fillFilter();
+  renderTabsRow();
+  renderTabContent();
+  renderSidebar();
+  renderCalendarEvents();
+}
+
+/* -------------
+   Tiny UI helpers: toast, confetti
+   ------------- */
+let toastTimeout = null;
+function toast(msg, ms=2000){
+  let t = document.querySelector('#__achv_toast');
+  if(!t){ t = document.createElement('div'); t.id='__achv_toast'; t.style.position='fixed'; t.style.left='50%'; t.style.transform='translateX(-50%)'; t.style.bottom='90px'; t.style.background='rgba(0,0,0,0.8)'; t.style.color='white'; t.style.padding='10px 14px'; t.style.borderRadius='8px'; t.style.zIndex='10001'; document.body.appendChild(t); }
+  t.textContent = msg; t.style.display='block';
+  clearTimeout(toastTimeout); toastTimeout = setTimeout(()=> t.style.display='none', ms);
+}
+function showConfetti(){
+  // small confetti implementation
+  const cvs = el('confettiCanvas'); if(!cvs) return;
+  const ctx = cvs.getContext('2d'); const W = cvs.width = window.innerWidth; const H = cvs.height = window.innerHeight;
+  const pieces = []; for(let i=0;i<80;i++){ pieces.push({ x: Math.random()*W, y: -Math.random()*H, r: (Math.random()*8)+4, vx: (Math.random()-0.5)*6, vy: (Math.random()*4)+2, color: `hsl(${Math.random()*360},70%,60%)` }); }
+  let frames=0; function draw(){ ctx.clearRect(0,0,W,H); for(const p of pieces){ p.x += p.vx; p.y += p.vy; p.vy += 0.08; ctx.fillStyle = p.color; ctx.fillRect(p.x, p.y, p.r, p.r*0.6); } frames++; if(frames < 160) requestAnimationFrame(draw); else ctx.clearRect(0,0,W,H); }
+  draw();
+}
+
+/* -------------
+   Event bindings
+   ------------- */
+function bindUI(){
+  el('todayBtn').onclick = ()=> { calendar.today(); el('calTitle').textContent = calendar.view.title; renderIncomeChart(); };
+  el('prevBtn').onclick = ()=> { calendar.prev(); el('calTitle').textContent = calendar.view.title; renderIncomeChart(); };
+  el('nextBtn').onclick = ()=> { calendar.next(); el('calTitle').textContent = calendar.view.title; renderIncomeChart(); };
+  el('filterSelect').onchange = ()=> renderCalendarEvents();
+  el('manageTabsBtn').onclick = ()=> manageTabsPrompt();
+  el('moneyBtn').onclick = ()=> openMoneyModal();
+  el('closeMoneyBtn').onclick = ()=> closeMoneyModal();
+  el('addTransBtn').onclick = ()=> addTransHandler();
+  el('diaryBtn').onclick = ()=> openDiaryModal(selectedDate);
+  el('closeDiaryBtn').onclick = ()=> closeDiaryModal();
+  el('saveDiaryBtn').onclick = ()=> { saveDiary(el('diaryDate').textContent, el('diaryText').value); toast('Сохранено'); };
+  el('clearDiaryBtn').onclick = ()=> { if(confirm('Очистить запись?')){ el('diaryText').value=''; saveDiary(el('diaryDate').textContent,''); } };
+  el('exportBtn').onclick = ()=> exportJSON();
+  el('importBtn').onclick = ()=> el('fileInput').click();
+  el('fileInput').onchange = (e)=> { const f = e.target.files[0]; if(f) importJSON(f); e.target.value=''; };
+  el('undoBtn').onclick = ()=> { if(confirm('Отменить последнее действие?')) undo(); };
+  el('resetBtn').onclick = ()=> resetAll();
+  el('closeDayBtn').onclick = ()=> closeDayModal();
+  el('copyDayBtn').onclick = ()=> openCopyModal(selectedDate);
+  el('closeCopyBtn').onclick = ()=> closeCopyModal();
+  el('doCopyBtn').onclick = ()=> doCopy();
+  el('cancelCopyBtn').onclick = ()=> closeCopyModal();
+  el('closeDiaryBtn').onclick = ()=> closeDiaryModal();
+  el('closeMoneyBtn').onclick = ()=> closeMoneyModal();
+  el('themeToggle').onclick = ()=> toggleTheme();
+  el('fabCalendar').onclick = ()=> window.scrollTo({top:0,behavior:'smooth'});
+  el('fabMoney').onclick = ()=> { openMoneyModal(); window.scrollTo({top:0,behavior:'smooth'}); };
+  el('fabDiary').onclick = ()=> { openDiaryModal(selectedDate); window.scrollTo({top:0,behavior:'smooth'}); };
+  el('fabTop').onclick = ()=> window.scrollTo({top:0,behavior:'smooth'});
+
+  // money inputs save
+  el('moneyGoal').onchange = saveMoneyFields;
+  el('moneyCurrent').onchange = saveMoneyFields;
+  el('moneyInvest').onchange = saveMoneyFields;
+  el('moneySave').onchange = saveMoneyFields;
+
+  // modal background click to close
+  document.querySelectorAll('.modal').forEach(m => { m.addEventListener('click', (e)=>{ if(e.target === m){ m.style.display='none'; m.setAttribute('aria-hidden','true'); } }); });
+
+  // file drag-and-drop (optional)
+  window.addEventListener('keydown', (e)=>{ if(e.key === 'Escape') document.querySelectorAll('.modal').forEach(m=>{ m.style.display='none'; m.setAttribute('aria-hidden','true'); }); });
+}
+
+/* -------------
+   Tabs management prompt (simple)
+   ------------- */
+function manageTabsPrompt(){
+  const list = state.tabs.map(t=>`${t.id} : ${t.title}`).join('\n');
+  const action = prompt('Управление вкладками:\n' + list + '\n\nКоманды:\nadd — добавить\nrename:<id> — переименовать\nremove:<id> — удалить\n\nВведите команду:');
+  if(!action) return;
+  if(action === 'add'){
+    const id = prompt('ID новой вкладки (латиница, без пробелов)');
+    if(!id) return alert('ID обязателен');
+    if(state.tabs.find(x=>x.id===id)) return alert('ID уже существует');
+    const title = prompt('Название', 'Новая вкладка') || 'Новая вкладка';
+    const color = prompt('Цвет (hex)', '#06b6d4') || '#06b6d4';
+    state.tabs.push({ id, title, color, fields:[] });
+    saveState(true,'add-tab'); renderAll(); return;
+  } else if(action.startsWith('rename:')){
+    const id = action.split(':')[1]; const t = state.tabs.find(x=>x.id===id); if(!t) return alert('Не найдено'); const nt = prompt('Новое название', t.title) || t.title; t.title = nt; saveState(true,'rename'); renderAll(); return;
+  } else if(action.startsWith('remove:')){
+    const id = action.split(':')[1]; if(!confirm('Удалить вкладку и все записи?')) return; state.items = state.items.filter(i=>i.tabId!==id); state.tabs = state.tabs.filter(t=>t.id!==id); saveState(true,'remove-tab'); renderAll(); return;
+  } else {
+    alert('Неизвестная команда');
+  }
+}
+
+/* -------------
+   Diary modal
+   ------------- */
+function openDiaryModal(date){
+  selectedDate = date;
+  el('diaryModal').style.display = 'flex'; el('diaryModal').setAttribute('aria-hidden','false');
+  el('diaryDate').textContent = date; el('diaryText').value = getDiary(date);
+  const wrap = el('diaryList'); wrap.innerHTML = '';
+  const keys = Object.keys(state.diary || {}).sort((a,b)=>b.localeCompare(a));
+  if(keys.length===0) wrap.innerHTML = '<div class="small">Нет записей</div>';
+  for(const k of keys.slice(0,80)){ const row=document.createElement('div'); row.className='item'; const meta=document.createElement('div'); meta.className='meta'; meta.innerHTML = `<div style="font-weight:700">${k}</div><div class="small">${state.diary[k].slice(0,220)}${state.diary[k].length>220?'…':''}</div>`; const controls=document.createElement('div'); controls.style.display='flex'; controls.style.gap='8px'; const openBtn=document.createElement('button'); openBtn.className='btn ghost'; openBtn.textContent='Открыть'; openBtn.onclick = ()=>{ el('diaryDate').textContent=k; el('diaryText').value = state.diary[k]; }; controls.appendChild(openBtn); row.appendChild(meta); row.appendChild(controls); wrap.appendChild(row); }
+}
+function closeDiaryModal(){ el('diaryModal').style.display='none'; el('diaryModal').setAttribute('aria-hidden','true'); }
+
+/* -------------
+   Theme
+   ------------- */
+function initTheme(){
+  const hour = new Date().getHours();
+  const prefersDark = (hour < 6 || hour >= 20);
+  const saved = localStorage.getItem('achv_theme');
+  if(saved) document.body.setAttribute('data-theme', saved);
+  else document.body.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
+  updateThemeIcon();
+}
+function toggleTheme(){
+  const cur = document.body.getAttribute('data-theme') || 'light';
+  const next = cur === 'light' ? 'dark' : 'light';
+  document.body.setAttribute('data-theme', next);
+  localStorage.setItem('achv_theme', next);
+  updateThemeIcon();
+}
+function updateThemeIcon(){
+  const cur = document.body.getAttribute('data-theme') || 'light';
+  el('themeToggle').innerHTML = cur === 'light' ? '<i class="fa-regular fa-moon"></i>' : '<i class="fa-regular fa-sun"></i>';
+}
+
+/* -------------
+   Toast & confetti already above
+   ------------- */
+
+/* -------------
+   Init & boot
+   ------------- */
+function init(){
+  loadState();
+  initCalendar();
+  bindUI();
+  renderAll();
+  initTheme();
+  el('transDate').value = todayISO();
+  // autosave
+  setInterval(()=> saveState(false,'autosave'), 1000*60*2);
+  // service worker registration via blob (best-effort)
+  try{
+    if('serviceWorker' in navigator){
+      const swCode = `
+        self.addEventListener('install', event => self.skipWaiting());
+        self.addEventListener('activate', event => self.clients.claim());
+        self.addEventListener('fetch', event => { /* no-op caching in simple mode */ });
+      `;
+      const blob = new Blob([swCode], {type:'application/javascript'});
+      const url = URL.createObjectURL(blob);
+      navigator.serviceWorker.register(url).catch(e=>console.warn('sw register failed', e));
+    }
+  }catch(e){ console.warn('sw err', e); }
+}
+
+init();
+
+/* END */
+</script>
+</body>
+</html>
